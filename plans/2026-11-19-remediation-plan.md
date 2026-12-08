@@ -1,6 +1,8 @@
 # Remediation and launch plan · 19 November 2026
 
-**Status:** proposed. Nothing in this plan has started.
+**Status:** ready to execute. All founder decisions are recorded (section 2,
+19 November 2026). Nothing in this plan has started; section 7 tracks progress.
+**Starting a new session:** read `HANDOVER.md` at the repository root first.
 **Source:** `audits/2026-11-19-repository-audit.md`. Section numbers like
 "§4.2" refer to that audit.
 **Scope:** every finding in audit §4, the order of work in §7, and the product
@@ -52,25 +54,55 @@ that make that possible, and every later unit follows them.
 
 ---
 
-## 2. Founder decisions
+## 2. Founder decisions · recorded 19 November 2026
 
-These are yours to make. The plan marks which units wait on each one; nothing
-else does.
+All decisions were made by the founder on 19 November 2026, in answer to
+questions asked during planning. They are binding for this plan. Changing one
+means editing this section, with the date and reason, before the units that
+depend on it.
 
-| # | Decision | Options | Recommendation | Blocks |
-|---|---|---|---|---|
-| D1 | **The goal** (audit §8.6): launch or experiment, who the user is, the hypothesis under test, what this build must prove and must not attempt, the stop threshold, the cohort and start date, your v1.0 §13 answers | One page, written by you, or drafted by Claude with blanks | Write it before Phase 8 | Phases 7–8 |
-| D2 | **Consent proof after account deletion.** The notice promises 3 years; the code deletes it with the account | **A.** Keep the consent records 3 years, detached from the account and purged by a job. **B.** Delete them with the account and change the notice | **B** for the beta (simpler, fully true); revisit with a lawyer before monetising | Unit 5.3 |
-| D3 | **Usage events after account deletion.** Settings says they "remain only in aggregate"; individual pseudonymous rows remain | **A.** Change the wording to "remain pseudonymised and are no longer linked to your account". **B.** Delete the person's events on deletion | **A.** Drop-outs are the evidence the retention test needs | Unit 5.3 |
-| D4 | **Bump the consent version to 0.5** | Yes or no | Yes. There are no users, so re-consent costs nothing today | Unit 5.3 |
-| D5 | **The public PR #14 reference** that exposes the v1.0 documents | Ask GitHub Support to remove it, or accept it | Your call; there is no technical fix | Unit 2.4 |
-| D6 | **Imprint and controller details** (§ 5 DDG, blocker B-5) | Supply them | Required before any public launch | Phase 8 only |
-| D7 | **Budget ceiling** (blocker B-19). The free-tier rule is lifted, but no ceiling is set | A monthly amount for Supabase, Vercel, domain and email | Set one before production exists. It decides the Vercel plan (Hobby forbids commercial use) and whether free-tier pausing matters (3.0) | Phase 8 |
-| D8 | **Locales.** Four in the database enum, two served; default `de`, where the lost ADR-010 said `en` | Keep de/en with default de; switch the default to en; plan es/pt-BR | Keep de/en with default de for the first cohort unless D1 says otherwise | Unit 8.0 |
+### 2.1 The goal (D1)
 
-D1 also has to name **where participants come from**. No workshop or
-recruitment channel is on record, and the 183-day test cannot start without
-a cohort.
+| Question | Decision |
+|---|---|
+| Experiment or launch? | **Experiment first.** The smallest build that runs the 183-day record test (H1B) with a real cohort. Polish only where it affects whether people keep logging. |
+| What does success look like (v1.0 §13)? | **Side income** in the long run. The experiment comes first; monetisation is only considered if H1B passes. |
+| Hypothesis under test | **H1B:** growers keep a private record of a tree for at least 183 days. |
+| Stop/go rule, fixed before any data | **v1.0 thresholds, unchanged.** Share of participants who keep a record spanning ≥183 days: **≥25%** proceed · **10–24%** pilot only, do not build further · **<10%** the record thesis is dead, stop. These may not be softened after seeing data (research brief §7). |
+| How H1B is measured | **From the records themselves.** Record span is how long each participant keeps adding moments to a tree, taken from `trees` and `moments`. Only participants with research consent are counted. No tier-1 telemetry (it stays off; B-12). |
+| Cohort size | **Whoever joins.** No target. The result is always reported with its sample size; a small cohort gives a signal, not a verdict. |
+| Where participants come from | A **beginner workshop**, a **local bonsai club**, and **online communities**. |
+| What the build includes | **Trees, moments and photos:** create a tree, add dated moments with photos, look back. Historical photo import is **not** in the first build. |
+| What it must not attempt | Knowledge publishing, sharing, community, AI features, monetisation. |
+| Market caveat (research brief §7) | Even a strong H1B must be weighed against the 18 known competitors before any business decision. |
+
+### 2.2 Decisions D2–D8 and operating rules
+
+| # | Decision | Ruling | Affects |
+|---|---|---|---|
+| D2 | Consent proof after account deletion | **Delete it with the account** (today's behaviour) and change the notice to say so. Revisit with a lawyer before monetising. | 5.3 |
+| D3 | Usage events after account deletion | **Keep them and fix the wording:** they "remain pseudonymised and are no longer linked to your account". | 5.3 |
+| D4 | Consent version | **Bump once to 0.5**, carrying every wording change. | 5.3 |
+| D5 | Public PR #14 reference to the v1.0 documents | **Leave it public.** A deliberate decision; no request to GitHub Support. | 2.4 |
+| D6 | Imprint (§ 5 DDG) | **Link to the imprint of the founder's personal website**, which hosts the app. | 8.4 |
+| D7 | Budget ceiling | **€0: free tiers only.** Supabase Free, Vercel Hobby, Resend Free. The domain is the founder's existing personal domain, so it adds no cost. | 3.0, 8.3, 8.4, 8.4b |
+| D8 | Languages | **All four: en, de, es, pt-BR. Default en.** The app picks the language from the browser and falls back to English when it isn't supported. | 8.0b |
+| — | Translations | **Claude drafts and they ship as-is**, including the es and pt-BR privacy notices. Accepted risk: an inaccurate notice would be a false statement to a data subject. | 8.0b |
+| — | Hosting | **Its own free Vercel project at `bonsai-beta.breno-bar.com`.** The personal website links to it. | 8.4 |
+| — | Backups | **Encrypted nightly to GitHub.** A scheduled GitHub Action dumps the database and encrypts it with a key only the founder holds. Photos are backed up weekly the same way. | 8.4b |
+| — | Photo storage (1 GB free) | **Two sizes per photo, and an alert at 80% usage** from the daily job. | 8.3 |
+| — | Merging | **Claude merges its own pull requests once CI and the definition of done pass**, and reports each merge. This is a founder ruling that replaces the "PR review" requirement in AGENTS.md; Phase 7 updates AGENTS.md. | 2.1, all units |
+
+**Consequences to know:**
+- **Vercel Hobby forbids commercial use.** The experiment is non-commercial,
+  so this is fine. The day the side-income goal turns into paid features,
+  Vercel Pro (or another host) becomes necessary, and the budget must change
+  first.
+- **Supabase Free pauses projects after a week without activity** and has no
+  usable backups. That makes 3.0 (keep-alive without the Data API) and 8.4b
+  (backups) required, not optional.
+- **Free email limits:** Resend Free allows 3,000 emails a month and 100 a
+  day. That is enough for magic links for a cohort of this size.
 
 ---
 
@@ -79,17 +111,20 @@ a cohort.
 | Phase | What | Days | Waits on |
 |---|---|---:|---|
 | 1 | Safety net | 2–2.5 | — |
-| 2 | Repository governance | 0.5 | D5 for 2.4 only |
+| 2 | Repository governance | 0.5 | — |
 | 3 | Close direct database and Storage access, nonce CSP | 4–5 | — (3.5b after Phase 4) |
 | 4 | Dependency upgrades | 0.5–1 | — |
-| 5 | Privacy and consent correctness | 3.5–4.5 | D2, D3, D4 for 5.3 |
+| 5 | Privacy and consent correctness | 3.5–4.5 | — |
 | 6 | Knowledge guards | 0.5 now, 2–3 later | — |
-| 7 | Documentation re-baseline | 1–1.5 | D1 |
-| 8 | Product build and launch | 16–22 | D1, D6, D7, D8 |
+| 7 | Documentation re-baseline | 1–1.5 | — |
+| 8 | Product build and launch | 19–26 | — |
+
+Every decision is recorded (section 2), so **no phase waits on the founder**.
 
 **Remediation (Phases 1–7): about 12–15 working days.** The product build
-follows. Phases 3 and 4 may swap order, except that 3.5b (nonce CSP) comes
-after the Next upgrade. Nothing else should move.
+follows. It grew from 16–22 days to 19–26 because of four languages with
+browser detection (8.0b) and backups (8.4b). Phases 3 and 4 may swap order,
+except that 3.5b (nonce CSP) comes after the Next upgrade. Nothing else should move.
 
 ---
 
@@ -98,9 +133,14 @@ after the Next upgrade. Nothing else should move.
 Nothing is fixed until regressions would be caught.
 
 ### 1.0 Clean starting point
-Run `supabase db reset`. The local database still holds anonymous events and
-an unconsented test sign-in left by the audit probes. Then re-run every check
-and record the baseline counts in the first pull request.
+Start Docker, then `pnpm supabase start` and `pnpm db:reset`. The local
+database still holds anonymous events and an unconsented test sign-in left by
+the audit probes. Create `.env.local` from `.env.example` with the keys that
+`pnpm supabase status` prints. Then re-run every check and record the baseline
+counts in the first pull request.
+- **Watch out:** the RLS suite skips itself when no database is reachable and
+  still exits green. A run that reports 0 RLS tests is a failure, not a pass;
+  the baseline is 57.
 
 ### 1.1 Delete the dead test configuration
 `vitest.config.ts` is the live configuration; `vitest.config.mts` is a dead
@@ -162,6 +202,10 @@ process that AGENTS.md describes.
 Require a pull request, the CI checks (`unit`, `guardrails`,
 `rls-integration`, and the end-to-end job from 1.3) and an up-to-date branch.
 Block force pushes and deletion.
+- **No required approving review.** The founder ruled that Claude merges its
+  own pull requests when green (section 2.2). GitHub does not let a pull
+  request's author approve it, so a required review would block every merge.
+  The required status checks are the gate.
 - **Side effect to know:** from then on, direct pushes like the audit commits
   are refused. That is the point.
 
@@ -175,7 +219,8 @@ requires.
 that would need a history rewrite, which is **not** proposed.
 
 ### 2.4 The PR #14 reference
-Act on D5. If you choose removal, the request goes to GitHub Support.
+D5: left public on purpose. Nothing to do; Phase 7 mentions it in the
+documentation so that nobody "discovers" it again.
 
 ---
 
@@ -192,9 +237,10 @@ single mistake between a user and `is_admin`.
 pausing. Turning the Data API off would break that line silently: the cron
 would report `ok: false` and nothing else. Replace it first with an API call
 that does not need the Data API, such as `auth.admin.listUsers({ perPage: 1 })`.
-- **Unverified:** whether an Auth or Storage call counts as activity for
-  Supabase's free-tier pausing. A paid plan does not pause at all, so this
-  depends on D7 (budget). Check Supabase's current rules before Phase 8.
+- **Required, not optional:** D7 keeps production on Supabase Free, which
+  pauses idle projects. Before choosing the replacement call, check Supabase's
+  current definition of activity (still unverified). The daily direct database
+  write the route already does may be enough on its own.
 - **Acceptance:** the keep-alive route returns `ok: true` with the Data API off.
 
 ### 3.1 Stop exposing the database through the Data API
@@ -348,13 +394,13 @@ strings for that locale, and mark the new format (for example a `sha256v2:`
 prefix) so old records stay interpretable.
 - **Test:** changing a consent checkbox string changes the hash.
 
-### 5.3 Make the notice and Settings true (needs D2, D3, D4)
+### 5.3 Make the notice and Settings true (D2, D3, D4 decided)
 Each mismatch from §4.1 is fixed in either the code or the wording, never left:
 
 | Claim | Fix |
 |---|---|
-| Consent proof kept 3 years after deletion | D2-A: detach and keep, with a purge job. D2-B: change the wording |
-| Events "remain only in aggregate" after deletion | D3-A: change the wording. D3-B: delete the events |
+| Consent proof kept 3 years after deletion | D2: change the wording. Consent records are deleted with the account; no code change |
+| Events "remain only in aggregate" after deletion | D3: change the wording to "remain pseudonymised and are no longer linked to your account"; no code change |
 | "without cross-device identifiers" | Change the wording: events of a consenting signed-in participant are linked under a pseudonym on any device |
 | "consent text as rendered" is hashed | Made true by 5.2 |
 | 24-month aggregation of usage events | Build it now as a step in the existing daily cron (aggregate, then delete rows older than 24 months), with a test |
@@ -371,8 +417,18 @@ Each mismatch from §4.1 is fixed in either the code or the wording, never left:
 - Every changed claim gets a real proving test in the COPY-1 registry
   (`scripts/check-privacy-claims.mjs`). Today's "consent proof" entry cites a
   test that only checks for non-null columns; it is replaced.
+- **New statements the decisions in section 2 require**, so that the notice
+  covers what the experiment actually does:
+  - the research consent covers analysing the **dates of a participant's
+    trees and moments** to measure how long records are kept (H1B
+    measurement, section 2.1);
+  - **GitHub** is named as a processor holding encrypted backups (8.4b);
+  - the existing sentence "Backups are overwritten within 30 days at the
+    latest" stays true, so backup retention is capped at 30 days (8.4b);
+  - Supabase stays in the Frankfurt region (the notice says so; 8.4).
 - **Legal note:** wording changes to a privacy notice should be reviewed by
-  whoever reviews the notice before launch.
+  whoever reviews the notice before launch. The founder accepted shipping
+  Claude's es and pt-BR translations as-is (section 2.2).
 
 ### 5.4 Export (§4.4)
 - Sign and look up photo URLs by the **same** key (`route.ts:70, 96`).
@@ -463,10 +519,10 @@ Replaces the freeze in one migration set:
 
 ---
 
-## Phase 7 · Documentation re-baseline (needs D1)
+## Phase 7 · Documentation re-baseline (uses section 2)
 
 - Rewrite `AGENTS.md` and `README.md` around what exists: the v1.0 canon at
-  `refs/pull/14/head`, the audit, this plan and D1. Remove the authority table
+  `refs/pull/14/head`, the audit, this plan and its section 2 decisions (including the merge rule). Remove the authority table
   that points at a canon that does not exist.
 - Decide the three gates that need the canon (`check:adrs`,
   `check:scheduled-jobs`, `audit:unit`): rebuild each on what exists in this
@@ -489,9 +545,9 @@ Replaces the freeze in one migration set:
 
 ---
 
-## Phase 8 · Product build and launch (needs D1, D6, D7, D8)
+## Phase 8 · Product build and launch (uses section 2)
 
-Scope from audit §8.2, adjusted by D1.
+Scope from audit §8.2, narrowed by the goal in section 2.1: an experiment with trees, moments and photos.
 
 ### 8.0 Settle the half-finished model first
 The product writes trees and moments for the first time, so these are decided
@@ -502,10 +558,39 @@ before 8.1, or the first features are built on parts marked for removal:
   remove the old column.
 - **`prompted`** has 2 values where the lost W7 text specified 5. Keep 2 and
   record that choice, or add the rest with a reason.
-- **Locales** (D8): four in the enum, two served, default `de` where the
-  lost ADR-010 said `en`.
 - **Static public pages** (§4.7): after 5.7, the landing and privacy pages
   can render statically. Do it here, before traffic exists.
+
+### 8.0b Four languages, English default, browser detection (D8)
+- Serve **en, de, es and pt-BR**, with **en as the default**. Detect the
+  language from the browser's `Accept-Language` header (next-intl's locale
+  detection), and fall back to English for any unsupported language. A
+  person's explicit choice in Settings wins over detection.
+- Change the `users.locale` database default from `de` to `en` in a
+  migration. Existing rows are unaffected, and there are none in production.
+- **Remove every hard-coded two-language assumption.** Today many places type
+  the locale as `"de" | "en"` and fall back to `"de"`: Settings and consent
+  actions, `track()`, the consent hash, the auth callback (which picks the
+  locale by checking whether the path starts with `/en`), and the layout
+  comment. Each takes the locale type from `routing` and falls back to `en`.
+- **Translations:** Claude drafts `messages/es.json`, `messages/pt-BR.json`,
+  `src/content/privacy.es.md` and `src/content/privacy.pt-BR.md`, and they
+  ship as-is (section 2.2). They translate the **0.5** text from 5.3, so
+  adding them needs no new consent version. **Any later change to the en or
+  de text needs a new version**, so the wording must be final in 5.3.
+- **Extend the gates to the new files.** `check:privacy-claims` (COPY-1)
+  lists its copy files by name, so a claim in Spanish or Portuguese would
+  escape it. Add both languages and their claim strings. Do the same for
+  `check:copy-claims` (COPY-2), and check that the LEG-1 and LEG-2 scans
+  cover the new files.
+- The `NEXT_LOCALE` cookie is the "language" cookie the notice already names
+  as strictly necessary.
+- The imprint page, in all four languages, links to the personal website's
+  imprint (D6).
+- **Tests:** an `Accept-Language` of `es`, `pt-BR`, `de` or `fr` lands on es,
+  pt-BR, de and en respectively; consent works in all four languages, and
+  each records the hash of its own text; the gates fail when a claim in a new
+  language is unregistered.
 
 **UI rules from the W7 boards (audit §3.4).** The boards are illustrative;
 the written rules win. So: magic link only, never password; no copy that
@@ -524,30 +609,75 @@ handle corrections by appending (`superseded_by`), never by editing.
    This skips Vercel's 4.5 MB request limit and needs no Storage policy for
    users.
 2. A server step downloads the file and re-encodes it with `sharp`, stripping
-   all EXIF and GPS. It handles HEIC, writes two derivatives into `photos`,
-   records the keys, and deletes the quarantine file.
+   all EXIF and GPS. It handles HEIC, writes **two derivatives** into `photos`
+   (section 2.2), records the keys, and deletes the quarantine file.
 3. The app serves short-lived signed URLs.
-4. Historical import keeps the photo's own capture date, read before
-   stripping, and **only** the date.
+4. **Storage alert:** the daily job measures bucket usage against the free
+   1 GB and warns the founder at **80%**, through a log line with one
+   consistent tag and an email via Resend. Nothing is blocked automatically.
+- Historical photo import is **not** in the first build (section 2.1).
 - **Tests:** a file with GPS EXIF comes out with none; a 15 MB HEIC works; a
-  non-image is rejected; the quarantine is empty afterwards.
+  non-image is rejected; the quarantine is empty afterwards; the alert fires
+  at 80% (with the threshold injected in the test).
 
-### 8.4 Production setup
-Create the Supabase production project with the Data API off, password
-sign-up off, and the Site URL and redirects set. Set up the Vercel project in
-`fra1`, the domain, Resend SMTP, environment variables and the cron secret.
-Fill in the imprint (D6).
+### 8.4 Production setup (€0, section 2.2)
+- **Supabase Free**, region **Frankfurt** (the privacy notice says so). Data
+  API off, password sign-up off, Site URL and redirect URLs set to
+  `https://bonsai-beta.breno-bar.com`.
+- **Vercel Hobby**, a separate project for this repository, region `fra1`,
+  with the custom domain `bonsai-beta.breno-bar.com` (a DNS record at the
+  founder's domain provider), the environment variables, `CRON_SECRET`, and
+  the existing daily cron (Hobby allows daily crons).
+- **Resend Free** as Supabase's custom SMTP, sending from the
+  `breno-bar.com` domain or a subdomain of it, with SPF and DKIM records
+  added at the domain provider.
+- **Imprint:** the imprint page links to the personal website's imprint (D6).
+- The personal website gets a link to the app.
+
+### 8.4b Backups (€0, section 2.2)
+- A **nightly GitHub Action** runs `pg_dump` against production, encrypts the
+  dump with a public key whose private half **only the founder holds** (for
+  example `age`), and stores it as a workflow artifact. A **weekly** job does
+  the same for the photo bucket.
+- **Retention is 30 days at most,** because the privacy notice says backups
+  are overwritten within 30 days (5.3).
+- The repository is public, so its artifacts may be visible to other GitHub
+  users. Encryption is what protects them: the unencrypted dump never leaves
+  the job, and nothing is logged in plain text.
+- The database URL and the public key live in GitHub encrypted secrets.
+- **A restore drill is part of the unit:** restore the latest backup into the
+  local stack and run the RLS suite against it. A backup never restored is not
+  a backup.
+- **Deletion and backups:** a deleted account disappears from backups within
+  30 days as old backups expire. The notice already says so.
+
+### 8.4c Measuring H1B (section 2.1)
+- A read-only analysis script (privileged, on the service-role allowlist
+  with a stated reason) computes each participant's **record span**: the days
+  between the first and the latest moment on each tree, for participants with
+  research consent only.
+- It reports the share whose span is at least 183 days, **with the sample
+  size**, against the fixed thresholds: ≥25% proceed · 10–24% pilot only ·
+  <10% stop. A small cohort is reported as a signal, not a verdict.
+- It excludes `session_class` QA and INTERNAL activity and the founder's own
+  account.
+- **Tests:** fixed fixtures with known spans produce the expected shares;
+  participants without research consent are never counted.
 
 ### 8.5 Launch checklist
 - The end-to-end suite and an accessibility and mobile pass on the production
   build.
 - QA in production uses `sessionClass: "QA"` on every event.
 - Run the probe script from 1.4 against production: zero findings reproduce.
-- Choose the Vercel and Supabase plans within the budget ceiling (D7). Vercel
-  Hobby forbids commercial use.
-- **Participants are ready before launch** (D1): a recruitment channel and a
-  first cohort exist. A launch with no participants produces no evidence.
-- Telemetry stays off (B-12) unless legal approval is recorded.
+- Free tiers only (D7). The experiment is non-commercial, which Vercel Hobby
+  requires.
+- **Participants are ready before launch** (section 2.1): the beginner
+  workshop, the local club and the online communities each have a date or a
+  posting ready. A launch with no participants produces no evidence.
+- **The first backup has run and has been restored** (8.4b).
+- Telemetry stays off (B-12). H1B is measured from records (8.4c).
+- **The 183-day clock:** the earliest verdict comes 183 days after the first
+  participants start. Record the start date in this plan when it happens.
 
 ---
 
@@ -564,13 +694,18 @@ Fill in the imprint (D6).
 | Deletion leaves orphaned photos | 5.6 | Daily cleanup job with a test |
 | The freeze blocks legitimate publishing | 6.1 | Nothing may be published before B-8 anyway; 6.2 replaces it |
 | Tests pass because a suite was skipped | All | Counts only go up; CI already fails on skipped RLS tests |
+| A self-merged pull request hides a mistake no human saw | All (founder ruling) | Required CI checks, the definition of done, one finding per PR, and a merge report to the founder after each merge |
+| The free project pauses or loses data mid-study | 3.0, 8.4b | Keep-alive verified against Supabase's activity rule; nightly encrypted backups with a restore drill |
+| Photo storage fills the free 1 GB | 8.3 | Alert at 80% |
+| An es or pt-BR notice is inaccurate | 8.0b | Accepted risk (founder ruling); the claims registry covers every language |
+| Four-language support misses a hard-coded `de`/`en` path | 8.0b | Every occurrence removed in one unit; browser-detection and per-language consent tests |
 
 ---
 
 ## 5. Not in this plan
 
-- Sharing, community, Knowledge publishing, Spanish and Portuguese, AI
-  features.
+- Sharing, community, Knowledge publishing, AI features, monetisation.
+- Historical photo import (section 2.1).
 - Tier-1 telemetry activation (needs B-12 legal approval).
 - Rewriting git history.
 - Recreating the lost v1.1.2 canon.
@@ -629,3 +764,89 @@ technical assumptions were checked against the code and libraries. Changes:
 - Exactly which `config.toml` settings close both REST and GraphQL locally (3.1).
 - The Next 16 CSP-nonce mechanics (3.5b).
 - Supabase's current free-tier pausing rule (3.0).
+
+**19 November 2026: founder decisions recorded.** The founder answered every
+open question (section 2). Effects on the plan:
+- Section 2 rewritten: the goal (experiment first, H1B with v1.0 thresholds
+  unchanged, measured from records of consenting participants, cohort
+  "whoever joins" from a workshop, a club and online communities, success
+  meaning side income later), and D2–D8 plus the translation, hosting,
+  backup, photo-storage and merge rules.
+- 2.1: no required approving review, because Claude merges its own pull
+  requests when green. 2.4: the PR #14 reference stays public.
+- 3.0: the keep-alive is required, not optional, on Supabase Free.
+- 5.3: the decided wording, plus new statements the decisions require (H1B
+  measurement, GitHub as backup processor, 30-day backup retention,
+  Frankfurt region).
+- New units: 8.0b (four languages, English default, browser detection, gates
+  extended to new languages), 8.4b (encrypted nightly backups with a restore
+  drill), 8.4c (H1B measurement). 8.3 gains the 80% storage alert and drops
+  historical import. 8.4 describes the €0 production setup at
+  `bonsai-beta.breno-bar.com`.
+- Phase 8 estimate: 19–26 days (was 16–22).
+
+**8 December 2026: prepared for a new session.** No unit started. Changes:
+- Added `HANDOVER.md` at the repository root, with a pointer from `CLAUDE.md`,
+  so a new session starts from the plan and not from AGENTS.md's authority
+  table, which points at documents that do not exist.
+- Added section 7 (progress), to be updated as each unit merges.
+- 1.0 now names the local setup steps and the RLS self-skip trap.
+- D8 and the translation rule point at 8.0b, the unit that implements them.
+- Re-check when execution starts, since three weeks passed: `pnpm audit
+  --prod` (Phase 4 versions may have moved) and Supabase's free-tier rules
+  (3.0). Supabase CLI 3.x is now out; 1.2 still pins 2.116.0, the version the
+  project uses, and a CLI upgrade would be its own unit.
+
+---
+
+## 7. Progress
+
+Update this table in the pull request that merges each unit: the status, the
+pull request number, and the merge date. A unit is done only when its
+definition of done (section 1) passes.
+
+| Unit | What | Status | PR | Merged |
+|---|---|---|---|---|
+| 1.0 | Clean starting point, baseline recorded | not started | | |
+| 1.1 | Delete `vitest.config.mts` | not started | | |
+| 1.1b | RLS gaps, rate-limit test on production SQL | not started | | |
+| 1.2 | Pin Supabase CLI in CI | not started | | |
+| 1.3 | End-to-end smoke suite | not started | | |
+| 1.4 | Audit probe script | not started | | |
+| 2.1 | Protect `main` | not started | | |
+| 2.2 | Disable squash merge | not started | | |
+| 2.3 | Untrack the local ledger | not started | | |
+| 2.4 | PR #14 reference (no action, D5) | decided | | |
+| 3.0 | Keep-alive without the Data API | not started | | |
+| 3.1 | Data API off | not started | | |
+| 3.2 | Column privileges, consent functions | not started | | |
+| 3.3 | Evidence columns (moved to Phase 8) | deferred | | |
+| 3.4 | Drop Storage policies | not started | | |
+| 3.5 | HttpOnly cookie, `connect-src 'self'` | not started | | |
+| 3.5b | Nonce CSP (after 4.1) | not started | | |
+| 3.6 | Password sign-up off | not started | | |
+| 4.1 | Next.js upgrade | not started | | |
+| 4.2 | zod, sharp, source-map-js | not started | | |
+| 5.1 | One withdrawal path | not started | | |
+| 5.2 | Hash notice and consent strings | not started | | |
+| 5.3 | True wording, consent 0.5 | not started | | |
+| 5.4 | Export fixes | not started | | |
+| 5.5 | Consent rate limit, fail-open logging | not started | | |
+| 5.6 | Account deletion order and paging | not started | | |
+| 5.7 | Landing beacon, `magic_link_requested` | not started | | |
+| 5.8 | `X-Robots-Tag` on `/sign-in` | not started | | |
+| 5.9 | Independent cron steps | not started | | |
+| 6.1 | Publication freeze | not started | | |
+| 6.2 | Knowledge model (when scheduled) | later | | |
+| 7 | Documentation re-baseline | not started | | |
+| 8.0 | Settle the model | not started | | |
+| 8.0b | Four languages | not started | | |
+| 8.1 | Trees | not started | | |
+| 8.2 | Moments | not started | | |
+| 8.3 | Photo pipeline | not started | | |
+| 8.4 | Production setup | not started | | |
+| 8.4b | Backups | not started | | |
+| 8.4c | H1B measurement | not started | | |
+| 8.5 | Launch checklist | not started | | |
+
+**183-day clock start date:** not yet (see 8.5).
